@@ -14,6 +14,11 @@ export WORKSTATION_USER="andre"
 # export CODEX_HOME="${HOME}/.codex-reverso"
 # export KUBECONFIG="${HOME}/.kube/config"
 
+# Provider aliases (derived from the hidden tier — no secrets here)
+# Tools that read the provider key under the generic name, e.g. opencode's
+# built-in minimax provider, which authenticates with MINIMAX_API_KEY.
+export MINIMAX_API_KEY="${MINIMAX_ANTHROPIC_API_KEY}"
+
 # Provider tuning
 # export MINIMAX_HEADROOM_ENABLED=1
 # export MINIMAX_HEADROOM_PORT=58788
