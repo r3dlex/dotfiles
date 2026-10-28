@@ -1,0 +1,25 @@
+# ~/.zsh_exports_hidden — TEMPLATE (copy to ~/.zsh_exports_hidden, chmod 600)
+#
+# Credentials and API keys ONLY. This file is gitignored and must never be
+# committed. It is sourced by ~/.zshrc right after ~/.zsh_exports, so the
+# values here override the shared baseline.
+#
+#   cp ~/.zsh_exports_hidden.example ~/.zsh_exports_hidden
+#   chmod 600 ~/.zsh_exports_hidden
+
+# ── AI providers ─────────────────────────────────────────────────────────────
+export MINIMAX_ANTHROPIC_API_KEY="sk-cp-..."
+export DEEPSEEK_ANTHROPIC_API_KEY="sk-..."
+
+# ── Code / hosting ───────────────────────────────────────────────────────────
+export AUGMENT_CODE_API_KEY="..."
+export GITHUB_PERSONAL_ACCESS_TOKEN="ghp_..."
+export GH_RUNNERS_PAT="github_pat_..."
+export OCGO_API_KEY="sk-..."
+export OPENROUTER_API_KEY="sk-or-v1-..."
+export EXA_API_KEY="..."
+export OLLAMA_API_KEY="..."
+
+# ── Work trackers / registries ───────────────────────────────────────────────
+export ATLASSIAN_API_TOKEN_B64="..."
+export ADO_RIBDEV_PAT="..."

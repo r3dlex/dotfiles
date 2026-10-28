@@ -5,6 +5,10 @@
 .env
 .env.*
 
+# Machine-local shell overlays - per-machine values, never shared
+*_exports_local
+*_aliases_local
+
 # OS files
 .DS_Store
 Thumbs.db

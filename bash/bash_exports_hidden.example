@@ -1,0 +1,22 @@
+# ~/.bash_exports_hidden — TEMPLATE (copy to ~/.bash_exports_hidden, chmod 600)
+#
+# Credentials and API keys ONLY. This file is gitignored and must never be
+# committed. It is sourced by ~/.bashrc right after ~/.bash_exports, so the
+# values here override the shared baseline.
+#
+#   cp ~/.bash_exports_hidden.example ~/.bash_exports_hidden
+#   chmod 600 ~/.bash_exports_hidden
+
+# ── AI providers ─────────────────────────────────────────────────────────────
+export MINIMAX_ANTHROPIC_API_KEY="sk-cp-..."
+export DEEPSEEK_ANTHROPIC_API_KEY="sk-..."
+
+# ── Databases / registries ───────────────────────────────────────────────────
+export POSTGRES_PASSWORD="..."
+export GITLAB_PASSWORD="..."
+export NEXUS_PASSWORD="..."
+
+# ── Cloud ────────────────────────────────────────────────────────────────────
+export AWS_ACCESS_KEY_ID="..."
+export AWS_SECRET_ACCESS_KEY="..."
+export ARM_CLIENT_SECRET="..."

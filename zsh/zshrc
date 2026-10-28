@@ -56,11 +56,18 @@ fi
 RPROMPT='%(?..%F{red}[%?]%f)'
 
 # ── Load Exports ─────────────────────────────────────────
+# Three tiers, sourced in order so the most specific wins:
+#   .zsh_exports        shared baseline (tracked in r3dlex/dotfiles)
+#   .zsh_exports_hidden credentials / API keys, mode 600, never tracked
+#   .zsh_exports_local  machine-specific non-secret values
 [[ -f "${HOME}/.zsh_exports" ]] && source "${HOME}/.zsh_exports"
 [[ -f "${HOME}/.zsh_exports_hidden" ]] && source "${HOME}/.zsh_exports_hidden"
+[[ -f "${HOME}/.zsh_exports_local" ]] && source "${HOME}/.zsh_exports_local"
 
 # ── Load Aliases ─────────────────────────────────────────
+# Same three-tier layout: shared baseline, then machine-local overrides.
 [[ -f "${HOME}/.zsh_aliases" ]] && source "${HOME}/.zsh_aliases"
+[[ -f "${HOME}/.zsh_aliases_local" ]] && source "${HOME}/.zsh_aliases_local"
 
 # ── FZF Integration ──────────────────────────────────────
 [[ -f "${HOME}/.fzf.zsh" ]] && source "${HOME}/.fzf.zsh"

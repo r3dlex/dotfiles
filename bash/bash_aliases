@@ -1,12 +1,32 @@
 # User defined aliases
+#
+# This file is the SHARED baseline: it is identical on every machine of the
+# fleet and is deployed from r3dlex/dotfiles. Machine-specific aliases and
+# functions layer on top of it via ~/.bash_aliases_local, which ~/.bashrc
+# sources right after this file, so a local definition wins over the shared one.
 
 # General
 alias pmake="make -j$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
-alias so="source \${HOME}/.bash_profile"
+alias so="source \${HOME}/.bashrc"
 alias cls="clear"
 alias ..="cd .."
 alias ...="cd ../.."
 alias ....="cd ../../.."
+
+# ── Workspace ────────────────────────────────────────────────────────────────
+# ~/ws is the workspace root on every machine of the fleet; ~/Ws resolves to
+# the same place (a symlink on the case-sensitive Linux box, the same inode on
+# macOS). Inside it every repo lives under its canonical name, with short
+# aliases for the ones that are used most often.
+alias ws="$HOME/ws"
+alias aiws="$HOME/ws/ai-tool-workspace"
+alias ribws="$HOME/ws/rib-workspace"
+alias personalws="$HOME/ws/personal-workspace"
+alias legioxws="$HOME/ws/legiox-workspace"
+alias obraws="$HOME/ws/obra-workspace"
+alias agoraws="$HOME/ws/agora-workspace"
+alias runners="$HOME/ws/github-runners-for-repo"
+alias dots="$HOME/ws/dotfiles"
 
 # ls aliases
 alias ll="ls -alF"
@@ -52,19 +72,18 @@ alias k="kubectl"
 alias myip="curl -s https://ifconfig.me"
 
 # macOS specific
-if [[ "$OSTYPE" == "darwin"* ]]; then
+if [[ "$OSTYPE" == darwin* ]]; then
   alias preview="open -a Preview"
   alias firefox="open -a Firefox"
   alias chrome="open -a 'Google Chrome'"
   alias flushdns="sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder"
-  # Use GNU coreutils if available
   if command -v gls &>/dev/null; then
     alias ls="gls --color=auto"
   fi
 fi
 
 # Linux specific
-if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+if [[ "$OSTYPE" == linux* ]]; then
   alias ls="ls --color=auto"
   alias open="xdg-open"
 fi
@@ -72,9 +91,10 @@ fi
 # Functions
 
 # Navigate up N directories
-function up() {
+up() {
   local count="${1:-1}"
   local path=""
+  local i
   for ((i = 0; i < count; i++)); do
     path="../${path}"
   done
@@ -82,12 +102,12 @@ function up() {
 }
 
 # Create directory and cd into it
-function mkcd() {
+mkcd() {
   mkdir -p "$1" && cd "$1" || return
 }
 
 # Extract any archive
-function extract() {
+extract() {
   if [[ -f "$1" ]]; then
     case "$1" in
       *.tar.bz2) tar xjf "$1" ;;
@@ -108,3 +128,127 @@ function extract() {
     echo "'$1' is not a valid file"
   fi
 }
+
+# ── AI provider launchers ────────────────────────────────────────────────────
+# All of them read their endpoint/model from ~/.bash_exports (shared baseline)
+# and their key from ~/.bash_exports_hidden, so the same function works on
+# every machine of the fleet.
+
+claudecode()
+{
+  claude -c --rc "$(hostname):$PWD" --dangerously-skip-permissions "$@"
+}
+
+# claude-minimax: MiniMax-native Anthropic-compatible backend, with Headroom
+# compression layered in front. The function name follows the canonical
+# `claude-<provider>` convention so the toolkit stays symmetric with the
+# `claude-reverso` / `claude-deepseek` launchers below.
+#
+# Headroom integration:
+#   * Starts a one-shot headroom proxy on ${MINIMAX_HEADROOM_PORT:-58788} in
+#     the background, configured to forward Anthropic-shaped traffic to the
+#     MiniMax endpoint via ANTHROPIC_TARGET_API_URL.
+#   * The proxy is idempotent — if one is already listening on that port the
+#     call is reused; otherwise it is forked and disowned.
+#   * Disable with MINIMAX_HEADROOM_ENABLED=0 to talk to MiniMax directly.
+#   * If headroom is not installed the call degrades to MiniMax directly.
+claude-minimax()
+{
+  local hr_port="${MINIMAX_HEADROOM_PORT:-58788}"
+  local hr_enabled="${MINIMAX_HEADROOM_ENABLED:-1}"
+  local hr_health="http://127.0.0.1:${hr_port}/health"
+  local anthropic_base="${MINIMAX_ANTHROPIC_BASE_URL}"
+
+  if [[ "${hr_enabled}" == "1" ]] && command -v headroom >/dev/null 2>&1; then
+    if ! curl -sf -o /dev/null --max-time 1 "${hr_health}" 2>/dev/null; then
+      # Spawn the proxy detached; ANTHROPIC_TARGET_API_URL makes headroom's
+      # anthropic backend forward to MiniMax instead of api.anthropic.com.
+      ANTHROPIC_TARGET_API_URL="${MINIMAX_ANTHROPIC_BASE_URL}" \
+      HEADROOM_TARGET_RATIO="${MINIMAX_HEADROOM_RATIO:-}" \
+      nohup headroom proxy \
+          --mode "${MINIMAX_HEADROOM_MODE:-token}" \
+          --host 127.0.0.1 \
+          --port "${hr_port}" \
+          --no-telemetry \
+          --stateless \
+          >"/tmp/headroom-minimax.${hr_port}.log" 2>&1 &
+      disown
+
+      # Wait briefly (≤2s) for the proxy to come up before deciding to route.
+      local _i
+      for _i in 1 2 3 4 5; do
+        sleep 0.4
+        curl -sf -o /dev/null --max-time 1 "${hr_health}" 2>/dev/null && break
+      done
+    fi
+
+    if curl -sf -o /dev/null --max-time 1 "${hr_health}" 2>/dev/null; then
+      anthropic_base="http://127.0.0.1:${hr_port}"
+    fi
+  fi
+
+  env \
+      ANTHROPIC_AUTH_TOKEN="$MINIMAX_ANTHROPIC_API_KEY" \
+      ANTHROPIC_BASE_URL="$anthropic_base" \
+      ANTHROPIC_MODEL="$MINIMAX_ANTHROPIC_MODEL" \
+      ANTHROPIC_DEFAULT_OPUS_MODEL="$MINIMAX_ANTHROPIC_DEFAULT_OPUS_MODEL" \
+      ANTHROPIC_DEFAULT_SONNET_MODEL="$MINIMAX_ANTHROPIC_DEFAULT_SONNET_MODEL" \
+      ANTHROPIC_DEFAULT_HAIKU_MODEL="$MINIMAX_ANTHROPIC_DEFAULT_HAIKU_MODEL" \
+      ANTHROPIC_DEFAULT_FABLE_MODEL="$MINIMAX_ANTHROPIC_DEFAULT_FABLE_MODEL" \
+      CLAUDE_CODE_SUBAGENT_MODEL="$MINIMAX_CLAUDE_CODE_SUBAGENT_MODEL" \
+      OMC_SUBAGENT_MODEL="$MINIMAX_OMC_SUBAGENT_MODEL" \
+      CLAUDE_CODE_EFFORT_LEVEL="$MINIMAX_CLAUDE_CODE_EFFORT_LEVEL" \
+      claude -c --chrome --rc --dangerously-skip-permissions "$@"
+}
+
+# Back-compat shim — the old claudeminimax name pointed at MiniMax direct.
+# New code should use claude-minimax; keep this alias so the previous name
+# continues to invoke the same integration.
+alias claudeminimax='claude-minimax'
+
+claudedeepseek()
+{
+  env \
+      ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_ANTHROPIC_API_KEY" \
+      ANTHROPIC_BASE_URL="$DEEPSEEK_ANTHROPIC_BASE_URL" \
+      ANTHROPIC_MODEL="$DEEPSEEK_ANTHROPIC_MODEL" \
+      ANTHROPIC_DEFAULT_OPUS_MODEL="$DEEPSEEK_ANTHROPIC_DEFAULT_OPUS_MODEL" \
+      ANTHROPIC_DEFAULT_SONNET_MODEL="$DEEPSEEK_ANTHROPIC_DEFAULT_SONNET_MODEL" \
+      ANTHROPIC_DEFAULT_HAIKU_MODEL="$DEEPSEEK_ANTHROPIC_DEFAULT_HAIKU_MODEL" \
+      CLAUDE_CODE_SUBAGENT_MODEL="$DEEPSEEK_CLAUDE_CODE_SUBAGENT_MODEL" \
+      CLAUDE_CODE_EFFORT_LEVEL="$DEEPSEEK_CLAUDE_CODE_EFFORT_LEVEL" \
+     claude -c --chrome --rc --dangerously-skip-permissions "$@"
+}
+
+# ── Reverso: Claude Code launchers (one per provider, all proxy through 127.0.0.1:64946) ──
+# Each `claude-<provider>` function delegates to the matching reverso-managed
+# launcher in ~/.local/bin/ (rendered by `reverso-claude-code-sync`). `command`
+# suppresses function lookup so the wrapper invocations resolve to the
+# launcher binary even though the function shares the launcher's name.
+# All launchers prepend `--rc "$(hostname):$PWD"` for session continuity,
+# pass `-c` to resume when possible, and force `--dangerously-skip-permissions`
+# to match the existing `claudecode`/`claudeminimax` pattern.
+claude-reverso()  { command claude-reverso  -c --rc "$(hostname):$PWD" --dangerously-skip-permissions "$@"; }
+claude-claude()   { command claude-claude   -c --rc "$(hostname):$PWD" --dangerously-skip-permissions "$@"; }
+claude-codex()    { command claude-codex    -c --rc "$(hostname):$PWD" --dangerously-skip-permissions "$@"; }
+claude-copilot()  { command claude-copilot  -c --rc "$(hostname):$PWD" --dangerously-skip-permissions "$@"; }
+claude-auggie()   { command claude-auggie   -c --rc "$(hostname):$PWD" --dangerously-skip-permissions "$@"; }
+claude-deepseek() { command claude-deepseek -c --rc "$(hostname):$PWD" --dangerously-skip-permissions "$@"; }
+claude-kimi()     { command claude-kimi     -c --rc "$(hostname):$PWD" --dangerously-skip-permissions "$@"; }
+
+# ── Reverso: Codex profiles (`codex -p reverso-<provider>`) ──────────────────
+# Codex resolves `-p <name>` to $CODEX_HOME/<name>.config.toml; the sync tool
+# `reverso-codex-sync` writes each profile next to ~/.codex/config.toml. The
+# profiles `reverso-claude` and `reverso-deepseek` are wired today (the
+# running Reverso proxy serves those provider routes). `reverso-reverso` and
+# `reverso-codex` use the bare Codex OAuth path served by the same proxy. The
+# remaining aliases (`-copilot`, `-auggie`, `-kimi`) are present for parity
+# and become functional once their provider routes are added to the gateway.
+reverso()        { command codex -p reverso --dangerously-skip-permissions "$@"; }
+reverso-reverso() { command codex -p reverso-reverso --dangerously-skip-permissions "$@"; }
+reverso-claude()   { command codex -p reverso-claude   --dangerously-skip-permissions "$@"; }
+reverso-codex()    { command codex -p reverso-codex    --dangerously-skip-permissions "$@"; }
+reverso-copilot()  { command codex -p reverso-copilot  --dangerously-skip-permissions "$@"; }
+reverso-auggie()   { command codex -p reverso-auggie   --dangerously-skip-permissions "$@"; }
+reverso-deepseek() { command codex -p reverso-deepseek --dangerously-skip-permissions "$@"; }
+reverso-kimi()     { command codex -p reverso-kimi     --dangerously-skip-permissions "$@"; }

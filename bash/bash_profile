@@ -36,11 +36,18 @@ fi
 [[ -x /usr/bin/lesspipe ]] && eval "$(SHELL=/bin/sh lesspipe)"
 
 # ── Load Exports ─────────────────────────────────────────
+# Three tiers, sourced in order so the most specific wins:
+#   .bash_exports        shared baseline (tracked in r3dlex/dotfiles)
+#   .bash_exports_hidden credentials / API keys, mode 600, never tracked
+#   .bash_exports_local  machine-specific non-secret values
 [[ -f "${HOME}/.bash_exports" ]] && source "${HOME}/.bash_exports"
 [[ -f "${HOME}/.bash_exports_hidden" ]] && source "${HOME}/.bash_exports_hidden"
+[[ -f "${HOME}/.bash_exports_local" ]] && source "${HOME}/.bash_exports_local"
 
 # ── Load Aliases ─────────────────────────────────────────
+# Same three-tier layout: shared baseline, then machine-local overrides.
 [[ -f "${HOME}/.bash_aliases" ]] && source "${HOME}/.bash_aliases"
+[[ -f "${HOME}/.bash_aliases_local" ]] && source "${HOME}/.bash_aliases_local"
 
 # ── Completions ──────────────────────────────────────────
 if [[ -f /etc/bash_completion ]] && ! shopt -oq posix; then

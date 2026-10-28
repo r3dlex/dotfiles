@@ -1,0 +1,20 @@
+# ~/.bash_exports_local — TEMPLATE (copy to ~/.bash_exports_local)
+#
+# Machine-specific, NON-SECRET values. Sourced by ~/.bashrc after
+# ~/.bash_exports and ~/.bash_exports_hidden, so anything set here wins.
+# Gitignored: this file is per-machine and is not shared.
+#
+#   cp ~/.bash_exports_local.example ~/.bash_exports_local
+
+# Work / identity
+export WORKSTATION_ROLE="linux"
+export WORKSTATION_USER="andre"
+
+# Machine-local paths
+# export CODEX_HOME="${HOME}/.codex-reverso"
+# export KUBECONFIG="${HOME}/.kube/config"
+
+# Provider tuning
+# export MINIMAX_HEADROOM_ENABLED=1
+# export MINIMAX_HEADROOM_PORT=58788
+# export MINIMAX_HEADROOM_MODE=token

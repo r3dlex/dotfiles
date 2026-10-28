@@ -1,8 +1,20 @@
 # User defined environment variables
+#
+# This file is the SHARED baseline: it is identical on every machine of the
+# fleet and is deployed from r3dlex/dotfiles. Two companion files layer on top
+# of it (both sourced by ~/.zshrc right after this file, so they win):
+#
+#   ~/.zsh_exports_hidden  credentials / API keys, mode 600, never tracked
+#   ~/.zsh_exports_local   machine-specific non-secret values
+#
 # NOTE: Sensitive tokens belong in ~/.zsh_exports_hidden (not tracked by git)
 
 export EDITOR="nvim"
 export VISUAL="nvim"
+
+# History
+export HISTSIZE=50000
+export HISTFILESIZE=100000
 
 # Colors
 export CLICOLOR=1
@@ -23,10 +35,37 @@ export XDG_CONFIG_HOME="${HOME}/.config"
 export XDG_DATA_HOME="${HOME}/.local/share"
 export XDG_CACHE_HOME="${HOME}/.cache"
 
+# ── Provider endpoints ──────────────────────────────────────────────────────
+# Anthropic-compatible endpoints for the local AI providers. Credentials are
+# NOT set here - MINIMAX_ANTHROPIC_API_KEY and DEEPSEEK_ANTHROPIC_API_KEY live
+# in ~/.zsh_exports_hidden (mode 600).
+#
+# MiniMax-M3.1-Flash is the fleet-wide MiniMax default: the same model is
+# pinned for the main session, for the opus/sonnet/haiku/fable synonyms, and
+# for subagents, so nothing silently falls back to another model.
+export MINIMAX_ANTHROPIC_BASE_URL="https://api.minimax.io/anthropic"
+export MINIMAX_ANTHROPIC_MODEL="MiniMax-M3.1-Flash"
+export MINIMAX_ANTHROPIC_DEFAULT_OPUS_MODEL="MiniMax-M3.1-Flash"
+export MINIMAX_ANTHROPIC_DEFAULT_SONNET_MODEL="MiniMax-M3.1-Flash"
+export MINIMAX_ANTHROPIC_DEFAULT_HAIKU_MODEL="MiniMax-M3.1-Flash"
+export MINIMAX_ANTHROPIC_DEFAULT_FABLE_MODEL="MiniMax-M3.1-Flash"
+export MINIMAX_CLAUDE_CODE_SUBAGENT_MODEL="MiniMax-M3.1-Flash"
+export MINIMAX_OMC_SUBAGENT_MODEL="MiniMax-M3.1-Flash"
+export MINIMAX_CLAUDE_CODE_EFFORT_LEVEL="max"
+
+export DEEPSEEK_ANTHROPIC_BASE_URL="https://api.deepseek.com/anthropic"
+export DEEPSEEK_ANTHROPIC_MODEL="deepseek-v4-pro"
+export DEEPSEEK_ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-v4-pro"
+export DEEPSEEK_ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-v4-pro"
+export DEEPSEEK_ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-v4-flash"
+export DEEPSEEK_CLAUDE_CODE_SUBAGENT_MODEL="deepseek-v4-flash"
+export DEEPSEEK_CLAUDE_CODE_EFFORT_LEVEL="max"
+
 # Path
 typeset -U path
 path=(
   "${HOME}/.local/bin"
+  "${HOME}/.opencode/bin"
   "${HOME}/bin"
   "/usr/local/bin"
   "/usr/local/sbin"
