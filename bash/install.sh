@@ -22,6 +22,7 @@ install_file() {
   backup_file "$dest"
   echo "  Installing ${dest}"
   cp "${SCRIPT_DIR}/${src}" "${HOME}/${dest}"
+  chmod 644 "${HOME}/${dest}"
 }
 
 install_file "bash_profile" ".bash_profile"
