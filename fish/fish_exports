@@ -63,11 +63,19 @@ set -gx DEEPSEEK_CLAUDE_CODE_SUBAGENT_MODEL "deepseek-v4-flash"
 set -gx DEEPSEEK_CLAUDE_CODE_EFFORT_LEVEL "max"
 
 # Path (matches bash/zsh order: ~/.local/bin, ~/.opencode/bin, ~/bin first)
+set -l path_prefix
 for dir in "$HOME/.local/bin" "$HOME/.opencode/bin" "$HOME/bin" /usr/local/bin /usr/local/sbin
-    if test -d "$dir"; and not contains -- "$dir" $PATH
-        set -gx PATH "$dir" $PATH
+    if test -d "$dir"; and not contains -- "$dir" $path_prefix
+        set path_prefix $path_prefix "$dir"
     end
 end
+set -l path_rest
+for dir in $PATH
+    if not contains -- "$dir" $path_prefix
+        set path_rest $path_rest "$dir"
+    end
+end
+set -gx PATH $path_prefix $path_rest
 
 # Homebrew (macOS)
 if test -d /opt/homebrew
