@@ -1,0 +1,105 @@
+# User defined environment variables (fish)
+#
+# This file is the SHARED baseline for fish: it carries the same variable
+# names and values as bash/bash_exports and zsh/zsh_exports and is deployed
+# from r3dlex/dotfiles. Two companion files layer on top of it (all sourced
+# by ~/.config/fish/config.fish in order, so they win):
+#
+#   ~/.fish_exports_hidden  credentials / API keys, mode 600, never tracked
+#   ~/.fish_exports_local   machine-specific non-secret values
+#
+# NOTE: Sensitive tokens belong in ~/.fish_exports_hidden (not tracked by git)
+
+set -gx EDITOR nvim
+set -gx VISUAL nvim
+
+# History (mirrored for tools that read these names; fish keeps its own history)
+set -gx HISTSIZE 50000
+set -gx HISTFILESIZE 100000
+
+# Colors
+set -gx CLICOLOR 1
+set -gx LSCOLORS GxFxCxDxBxegedabagaced
+
+# Neovim true color support
+set -gx NVIM_TUI_ENABLE_TRUE_COLOR 1
+
+# FZF configuration
+set -gx FZF_DEFAULT_COMMAND 'fd --type f --hidden --follow --exclude .git'
+set -gx FZF_CTRL_T_COMMAND "$FZF_DEFAULT_COMMAND"
+set -gx FZF_ALT_C_COMMAND 'fd --type d --hidden --follow --exclude .git'
+set -gx FZF_TMUX_HEIGHT 30%
+set -gx FZF_DEFAULT_OPTS '--height 40% --layout=reverse --border'
+
+# XDG directories
+set -gx XDG_CONFIG_HOME "$HOME/.config"
+set -gx XDG_DATA_HOME "$HOME/.local/share"
+set -gx XDG_CACHE_HOME "$HOME/.cache"
+
+# ── Provider endpoints ──────────────────────────────────────────────────────
+# Anthropic-compatible endpoints for the local AI providers. Credentials are
+# NOT set here - MINIMAX_ANTHROPIC_API_KEY and DEEPSEEK_ANTHROPIC_API_KEY live
+# in ~/.fish_exports_hidden (mode 600).
+#
+# MiniMax-M3.1-Flash is the fleet-wide MiniMax default: the same model is
+# pinned for the main session, for the opus/sonnet/haiku/fable synonyms, and
+# for subagents, so nothing silently falls back to another model.
+set -gx MINIMAX_ANTHROPIC_BASE_URL "https://api.minimax.io/anthropic"
+set -gx MINIMAX_ANTHROPIC_MODEL "MiniMax-M3.1-Flash"
+set -gx MINIMAX_ANTHROPIC_DEFAULT_OPUS_MODEL "MiniMax-M3.1-Flash"
+set -gx MINIMAX_ANTHROPIC_DEFAULT_SONNET_MODEL "MiniMax-M3.1-Flash"
+set -gx MINIMAX_ANTHROPIC_DEFAULT_HAIKU_MODEL "MiniMax-M3.1-Flash"
+set -gx MINIMAX_ANTHROPIC_DEFAULT_FABLE_MODEL "MiniMax-M3.1-Flash"
+set -gx MINIMAX_CLAUDE_CODE_SUBAGENT_MODEL "MiniMax-M3.1-Flash"
+set -gx MINIMAX_OMC_SUBAGENT_MODEL "MiniMax-M3.1-Flash"
+set -gx MINIMAX_CLAUDE_CODE_EFFORT_LEVEL "max"
+
+set -gx DEEPSEEK_ANTHROPIC_BASE_URL "https://api.deepseek.com/anthropic"
+set -gx DEEPSEEK_ANTHROPIC_MODEL "deepseek-v4-pro"
+set -gx DEEPSEEK_ANTHROPIC_DEFAULT_OPUS_MODEL "deepseek-v4-pro"
+set -gx DEEPSEEK_ANTHROPIC_DEFAULT_SONNET_MODEL "deepseek-v4-pro"
+set -gx DEEPSEEK_ANTHROPIC_DEFAULT_HAIKU_MODEL "deepseek-v4-flash"
+set -gx DEEPSEEK_CLAUDE_CODE_SUBAGENT_MODEL "deepseek-v4-flash"
+set -gx DEEPSEEK_CLAUDE_CODE_EFFORT_LEVEL "max"
+
+# Path (matches bash/zsh order: ~/.local/bin, ~/.opencode/bin, ~/bin first)
+for dir in "$HOME/.local/bin" "$HOME/.opencode/bin" "$HOME/bin" /usr/local/bin /usr/local/sbin
+    if test -d "$dir"; and not contains -- "$dir" $PATH
+        set -gx PATH "$dir" $PATH
+    end
+end
+
+# Homebrew (macOS)
+if test -d /opt/homebrew
+    eval (/opt/homebrew/bin/brew shellenv)
+else if test -d /usr/local/Homebrew
+    eval (/usr/local/Homebrew/bin/brew shellenv)
+end
+
+# Go
+if command -q go
+    set -gx GOPATH "$HOME/go"
+    if test -d "$GOPATH/bin"; and not contains -- "$GOPATH/bin" $PATH
+        set -gx PATH "$GOPATH/bin" $PATH
+    end
+end
+
+# Rust
+if test -f "$HOME/.cargo/env.fish"
+    source "$HOME/.cargo/env.fish"
+else if test -d "$HOME/.cargo/bin"; and not contains -- "$HOME/.cargo/bin" $PATH
+    # cargo's POSIX env file only adds ~/.cargo/bin; do that natively in fish
+    set -gx PATH "$HOME/.cargo/bin" $PATH
+end
+
+# Node.js (nvm) - nvm.sh is POSIX shell syntax, so fish only keeps NVM_DIR
+set -gx NVM_DIR "$HOME/.nvm"
+
+# Python (pyenv)
+if command -q pyenv
+    set -gx PYENV_ROOT "$HOME/.pyenv"
+    if test -d "$PYENV_ROOT/bin"; and not contains -- "$PYENV_ROOT/bin" $PATH
+        set -gx PATH "$PYENV_ROOT/bin" $PATH
+    end
+    pyenv init - | source
+end

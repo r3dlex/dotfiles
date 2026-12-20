@@ -1,0 +1,9 @@
+# ~/.zshenv: executed by zsh for EVERY invocation, including non-interactive shells
+#
+# Interactive zsh loads ~/.zshrc, which sources the shared exports and aliases.
+# Non-interactive tools (for example the Codex CLI harness running zsh -c)
+# never read ~/.zshrc, so this file makes the hidden and machine-local export
+# tiers visible to them too. Aliases and prompt stay interactive-only in
+# ~/.zshrc. Path/dirs are already in place when the parent environment needs them.
+[[ -f "${HOME}/.zsh_exports_hidden" ]] && source "${HOME}/.zsh_exports_hidden"
+[[ -f "${HOME}/.zsh_exports_local" ]] && source "${HOME}/.zsh_exports_local"

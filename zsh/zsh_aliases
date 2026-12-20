@@ -14,19 +14,20 @@ alias ...="cd ../.."
 alias ....="cd ../../.."
 
 # ── Workspace ────────────────────────────────────────────────────────────────
-# ~/ws is the workspace root on every machine of the fleet; ~/Ws resolves to
-# the same place (a symlink on the case-sensitive Linux box, the same inode on
-# macOS). Inside it every repo lives under its canonical name, with short
-# aliases for the ones that are used most often.
-alias ws="$HOME/ws"
-alias aiws="$HOME/ws/ai-tool-workspace"
-alias ribws="$HOME/ws/rib-workspace"
-alias personalws="$HOME/ws/personal-workspace"
-alias legioxws="$HOME/ws/legiox-workspace"
-alias obraws="$HOME/ws/obra-workspace"
-alias agoraws="$HOME/ws/agora-workspace"
-alias runners="$HOME/ws/github-runners-for-repo"
-alias dots="$HOME/ws/dotfiles"
+# ~/Ws is the workspace root on every machine of the fleet (on case-sensitive
+# Linux hosts ~/Ws is a symlink to ~/ws). Inside it every repo lives under its
+# canonical name, with short aliases for the ones that are used most often.
+# The reference layout on this machine is ~/Ws/Personal for the personal
+# workspace and ~/Ws/Rib for the RIB workspace.
+alias ws="$HOME/Ws"
+alias aiws="$HOME/Ws/ai-tool-workspace"
+alias ribws="$HOME/Ws/Rib"
+alias personalws="$HOME/Ws/Personal"
+alias legioxws="$HOME/Ws/legiox-workspace"
+alias obraws="$HOME/Ws/obra-workspace"
+alias agoraws="$HOME/Ws/agora-workspace"
+alias runners="$HOME/Ws/github-runners-for-repo"
+alias dots="$HOME/Ws/dotfiles"
 
 # ls aliases
 alias ll="ls -alF"

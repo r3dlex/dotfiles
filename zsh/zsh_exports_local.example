@@ -1,13 +1,13 @@
-# ~/.zsh_exports_local — TEMPLATE (copy to ~/.zsh_exports_local)
+# ~/.zsh_exports_local — template (copy to ~/.zsh_exports_local)
 #
-# Machine-specific, NON-SECRET values. Sourced by ~/.zshrc after
-# ~/.zsh_exports and ~/.zsh_exports_hidden, so anything set here wins.
-# Gitignored: this file is per-machine and is not shared.
+# Machine-specific, NON-SECRET values. Sourced by ~/.zshenv (non-interactive)
+# and ~/.zshrc after ~/.zsh_exports and ~/.zsh_exports_hidden, so anything set
+# here wins. Gitignored: this file is per-machine and is not shared.
 #
 #   cp ~/.zsh_exports_local.example ~/.zsh_exports_local
 
 # Work / identity
-export WORKSTATION_ROLE="mac-mini"          # mac-mini | mbp-andre | mbp-andreburgstahler | linux
+export WORKSTATION_ROLE="mac-mini"         # mac-mini | mbp-andre | linux
 export WORKSTATION_USER="redlexgilgamesh"
 
 # Machine-local paths (never present on every host)
@@ -17,7 +17,7 @@ export WORKSTATION_USER="redlexgilgamesh"
 # Provider aliases (derived from the hidden tier — no secrets here)
 # Tools that read the provider key under the generic name, e.g. opencode's
 # built-in minimax provider, which authenticates with MINIMAX_API_KEY.
-export MINIMAX_API_KEY="${MINIMAX_ANTHROPIC_API_KEY}"
+export MINIMAX_API_KEY="$MINIMAX_ANTHROPIC_API_KEY"
 
 # Provider tuning
 # export MINIMAX_HEADROOM_ENABLED=1

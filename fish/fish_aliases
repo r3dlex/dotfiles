@@ -1,0 +1,304 @@
+# User defined aliases and functions (fish)
+#
+# This file is the SHARED baseline for fish: it mirrors the aliases and
+# functions in bash/bash_aliases and zsh/zsh_aliases and is deployed from
+# r3dlex/dotfiles. Machine-specific aliases and functions layer on top via
+# ~/.fish_aliases_local, which ~/.config/fish/config.fish sources right after
+# this file, so a local definition wins over the shared one.
+
+# General
+alias pmake 'make -j(nproc 2>/dev/null; or sysctl -n hw.ncpu 2>/dev/null; or echo 4)'
+alias so 'source $HOME/.config/fish/config.fish'
+alias cls clear
+alias .. 'cd ..'
+alias ... 'cd ../..'
+alias .... 'cd ../../..'
+
+# ls aliases
+alias ll 'ls -alF'
+alias la 'ls -A'
+alias l 'ls -CF'
+alias lt 'ls -ltrh'
+
+# grep with color
+alias grep 'grep --color=auto'
+alias fgrep 'fgrep --color=auto'
+alias egrep 'egrep --color=auto'
+
+# Safety
+alias rm 'rm -i'
+alias cp 'cp -i'
+alias mv 'mv -i'
+
+# Git shortcuts
+alias gs 'git status'
+alias ga 'git add'
+alias gc 'git commit'
+alias gp 'git push'
+alias gl 'git log --oneline --graph --decorate -20'
+alias gd 'git diff'
+alias gco 'git checkout'
+alias gb 'git branch'
+
+# Editor
+alias vim nvim
+alias vi nvim
+
+# Build tools
+alias cmake_clang 'CXX=clang++ CC=clang cmake'
+
+# Docker
+alias dc 'docker compose'
+alias dps "docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'"
+
+# Kubernetes
+alias k kubectl
+
+# Network
+alias myip 'curl -s https://ifconfig.me'
+
+# macOS specific
+if test (uname -s) = Darwin
+    alias preview 'open -a Preview'
+    alias firefox 'open -a Firefox'
+    alias chrome "open -a 'Google Chrome'"
+    alias flushdns 'sudo dscacheutil -flushcache; and sudo killall -HUP mDNSResponder'
+    if command -q gls
+        alias ls 'gls --color=auto'
+    end
+end
+
+# Linux specific
+if test (uname -s) = Linux
+    alias ls 'ls --color=auto'
+    alias open xdg-open
+end
+
+# ── Workspace ────────────────────────────────────────────────────────────────
+# ~/Ws is the workspace root on every machine of the fleet (on case-sensitive
+# Linux hosts ~/Ws is a symlink to ~/ws). Use this computer's layout as the
+# reference: ~/Ws/Personal and ~/Ws/Rib are the personal and RIB workspaces;
+# the hyphenated names remain available as aliases. Abbreviations expand in
+# any argument position, mirroring bash/zsh alias expansion (e.g. `cd ribws`).
+abbr --add --position anywhere ws "$HOME/Ws"
+abbr --add --position anywhere aiws "$HOME/Ws/ai-tool-workspace"
+abbr --add --position anywhere ribws "$HOME/Ws/Rib"
+abbr --add --position anywhere personalws "$HOME/Ws/Personal"
+abbr --add --position anywhere legioxws "$HOME/Ws/legiox-workspace"
+abbr --add --position anywhere obraws "$HOME/Ws/obra-workspace"
+abbr --add --position anywhere agoraws "$HOME/Ws/agora-workspace"
+abbr --add --position anywhere runners "$HOME/Ws/github-runners-for-repo"
+abbr --add --position anywhere dots "$HOME/Ws/dotfiles"
+
+# Functions
+
+# Navigate up N directories
+function up
+    set -l count 1
+    if test (count $argv) -ge 1
+        set count $argv[1]
+    end
+    set -l path ""
+    for i in (seq 1 $count)
+        set path "../$path"
+    end
+    cd "$path"
+end
+
+# Create directory and cd into it
+function mkcd
+    test (count $argv) -ge 1; or return 1
+    mkdir -p -- "$argv[1]"; and cd -- "$argv[1]"
+end
+
+# Extract any archive
+function extract
+    if test (count $argv) -ge 1; and test -f "$argv[1]"
+        switch "$argv[1]"
+            case '*.tar.bz2'
+                tar xjf "$argv[1]"
+            case '*.tar.gz'
+                tar xzf "$argv[1]"
+            case '*.tar.xz'
+                tar xJf "$argv[1]"
+            case '*.bz2'
+                bunzip2 "$argv[1]"
+            case '*.rar'
+                unrar x "$argv[1]"
+            case '*.gz'
+                gunzip "$argv[1]"
+            case '*.tar'
+                tar xf "$argv[1]"
+            case '*.tbz2'
+                tar xjf "$argv[1]"
+            case '*.tgz'
+                tar xzf "$argv[1]"
+            case '*.zip'
+                unzip "$argv[1]"
+            case '*.Z'
+                uncompress "$argv[1]"
+            case '*.7z'
+                7z x "$argv[1]"
+            case '*'
+                echo "'$argv[1]' cannot be extracted via extract()"
+        end
+    else
+        echo "'$argv[1]' is not a valid file"
+    end
+end
+
+# ── AI provider launchers ────────────────────────────────────────────────────
+# All of them read their endpoint/model from ~/.fish_exports (shared baseline)
+# and their key from ~/.fish_exports_hidden, so the same functions work on
+# every machine of the fleet.
+
+function claudecode
+    set -l rc (hostname)":$PWD"
+    claude -c --rc "$rc" --dangerously-skip-permissions $argv
+end
+
+# claude-minimax: MiniMax-native Anthropic-compatible backend, with Headroom
+# compression layered in front. Mirrors the bash/zsh function of the same name.
+function claude-minimax
+    set -l hr_port 58788
+    if set -q MINIMAX_HEADROOM_PORT
+        set hr_port $MINIMAX_HEADROOM_PORT
+    end
+    set -l hr_enabled 1
+    if set -q MINIMAX_HEADROOM_ENABLED
+        set hr_enabled $MINIMAX_HEADROOM_ENABLED
+    end
+    set -l hr_mode token
+    if set -q MINIMAX_HEADROOM_MODE
+        set hr_mode $MINIMAX_HEADROOM_MODE
+    end
+    set -l hr_health "http://127.0.0.1:$hr_port/health"
+    set -l anthropic_base "$MINIMAX_ANTHROPIC_BASE_URL"
+
+    if test "$hr_enabled" = "1"; and command -q headroom
+        if not curl -sf -o /dev/null --max-time 1 "$hr_health" 2>/dev/null
+            set -l ratio ""
+            if set -q MINIMAX_HEADROOM_RATIO
+                set ratio $MINIMAX_HEADROOM_RATIO
+            end
+            env \
+                ANTHROPIC_TARGET_API_URL="$MINIMAX_ANTHROPIC_BASE_URL" \
+                HEADROOM_TARGET_RATIO="$ratio" \
+                nohup headroom proxy \
+                    --mode "$hr_mode" \
+                    --host 127.0.0.1 \
+                    --port "$hr_port" \
+                    --no-telemetry \
+                    --stateless \
+                    >"/tmp/headroom-minimax.$hr_port.log" 2>&1 &
+            disown
+
+            for i in 1 2 3 4 5
+                sleep 0.4
+                curl -sf -o /dev/null --max-time 1 "$hr_health" 2>/dev/null; and break
+            end
+        end
+
+        if curl -sf -o /dev/null --max-time 1 "$hr_health" 2>/dev/null
+            set anthropic_base "http://127.0.0.1:$hr_port"
+        end
+    end
+
+    env \
+        ANTHROPIC_AUTH_TOKEN="$MINIMAX_ANTHROPIC_API_KEY" \
+        ANTHROPIC_BASE_URL="$anthropic_base" \
+        ANTHROPIC_MODEL="$MINIMAX_ANTHROPIC_MODEL" \
+        ANTHROPIC_DEFAULT_OPUS_MODEL="$MINIMAX_ANTHROPIC_DEFAULT_OPUS_MODEL" \
+        ANTHROPIC_DEFAULT_SONNET_MODEL="$MINIMAX_ANTHROPIC_DEFAULT_SONNET_MODEL" \
+        ANTHROPIC_DEFAULT_HAIKU_MODEL="$MINIMAX_ANTHROPIC_DEFAULT_HAIKU_MODEL" \
+        ANTHROPIC_DEFAULT_FABLE_MODEL="$MINIMAX_ANTHROPIC_DEFAULT_FABLE_MODEL" \
+        CLAUDE_CODE_SUBAGENT_MODEL="$MINIMAX_CLAUDE_CODE_SUBAGENT_MODEL" \
+        OMC_SUBAGENT_MODEL="$MINIMAX_OMC_SUBAGENT_MODEL" \
+        CLAUDE_CODE_EFFORT_LEVEL="$MINIMAX_CLAUDE_CODE_EFFORT_LEVEL" \
+        claude -c --chrome --rc --dangerously-skip-permissions $argv
+end
+
+# Back-compat shim for the old claudeminimax name.
+alias claudeminimax claude-minimax
+
+function claudedeepseek
+    env \
+        ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_ANTHROPIC_API_KEY" \
+        ANTHROPIC_BASE_URL="$DEEPSEEK_ANTHROPIC_BASE_URL" \
+        ANTHROPIC_MODEL="$DEEPSEEK_ANTHROPIC_MODEL" \
+        ANTHROPIC_DEFAULT_OPUS_MODEL="$DEEPSEEK_ANTHROPIC_DEFAULT_OPUS_MODEL" \
+        ANTHROPIC_DEFAULT_SONNET_MODEL="$DEEPSEEK_ANTHROPIC_DEFAULT_SONNET_MODEL" \
+        ANTHROPIC_DEFAULT_HAIKU_MODEL="$DEEPSEEK_ANTHROPIC_DEFAULT_HAIKU_MODEL" \
+        CLAUDE_CODE_SUBAGENT_MODEL="$DEEPSEEK_CLAUDE_CODE_SUBAGENT_MODEL" \
+        CLAUDE_CODE_EFFORT_LEVEL="$DEEPSEEK_CLAUDE_CODE_EFFORT_LEVEL" \
+        claude -c --chrome --rc --dangerously-skip-permissions $argv
+end
+
+# ── Reverso: Claude Code launchers (one per provider) ───────────────────────
+function claude-reverso
+    set -l rc (hostname)":$PWD"
+    command claude-reverso -c --rc "$rc" --dangerously-skip-permissions $argv
+end
+
+function claude-claude
+    set -l rc (hostname)":$PWD"
+    command claude-claude -c --rc "$rc" --dangerously-skip-permissions $argv
+end
+
+function claude-codex
+    set -l rc (hostname)":$PWD"
+    command claude-codex -c --rc "$rc" --dangerously-skip-permissions $argv
+end
+
+function claude-copilot
+    set -l rc (hostname)":$PWD"
+    command claude-copilot -c --rc "$rc" --dangerously-skip-permissions $argv
+end
+
+function claude-auggie
+    set -l rc (hostname)":$PWD"
+    command claude-auggie -c --rc "$rc" --dangerously-skip-permissions $argv
+end
+
+function claude-deepseek
+    set -l rc (hostname)":$PWD"
+    command claude-deepseek -c --rc "$rc" --dangerously-skip-permissions $argv
+end
+
+function claude-kimi
+    set -l rc (hostname)":$PWD"
+    command claude-kimi -c --rc "$rc" --dangerously-skip-permissions $argv
+end
+
+# ── Reverso: Codex profiles (`codex -p reverso-<provider>`) ──────────────────
+function reverso
+    command codex -p reverso --dangerously-skip-permissions $argv
+end
+
+function reverso-reverso
+    command codex -p reverso-reverso --dangerously-skip-permissions $argv
+end
+
+function reverso-claude
+    command codex -p reverso-claude --dangerously-skip-permissions $argv
+end
+
+function reverso-codex
+    command codex -p reverso-codex --dangerously-skip-permissions $argv
+end
+
+function reverso-copilot
+    command codex -p reverso-copilot --dangerously-skip-permissions $argv
+end
+
+function reverso-auggie
+    command codex -p reverso-auggie --dangerously-skip-permissions $argv
+end
+
+function reverso-deepseek
+    command codex -p reverso-deepseek --dangerously-skip-permissions $argv
+end
+
+function reverso-kimi
+    command codex -p reverso-kimi --dangerously-skip-permissions $argv
+end

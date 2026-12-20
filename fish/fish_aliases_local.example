@@ -1,0 +1,16 @@
+# ~/.fish_aliases_local — template (copy to ~/.fish_aliases_local)
+#
+# Machine-specific aliases and functions. Sourced by
+# ~/.config/fish/config.fish AFTER ~/.fish_aliases, so a definition here
+# overrides the shared baseline of the same name. Gitignored: per-machine,
+# not shared.
+#
+#   cp ~/.fish_aliases_local.example ~/.fish_aliases_local
+
+# Workspace shortcuts that only exist on this machine
+# abbr --add --position anywhere personalws "$HOME/Ws/Personal"
+
+# Machine-local launchers
+# function claude-raw-minimax
+#     env ANTHROPIC_AUTH_TOKEN="$MINIMAX_ANTHROPIC_API_KEY" claude ... $argv
+# end

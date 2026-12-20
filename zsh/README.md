@@ -7,6 +7,7 @@ Modern Zsh shell configuration with completion, vi-mode, and plugin support.
 | File | Description |
 |------|-------------|
 | `zshrc` | Main config: history, completion, prompt, vi-mode, plugin loading |
+| `zshenv` | Loads hidden and machine-local exports for non-interactive zsh invocations |
 | `zsh_aliases` | Aliases and shell functions (same features as bash version) |
 | `zsh_exports` | Environment variables with zsh-idiomatic `path` array |
 | `install.sh` | Copies configs to `$HOME` with dot-prefixed names |
@@ -17,7 +18,7 @@ Modern Zsh shell configuration with completion, vi-mode, and plugin support.
 ./install.sh
 ```
 
-This copies files to `~/.zshrc`, `~/.zsh_aliases`, and `~/.zsh_exports`.
+This copies files to `~/.zshrc`, `~/.zshenv`, `~/.zsh_aliases`, and `~/.zsh_exports`.
 
 ## Features
 
@@ -38,4 +39,4 @@ brew install zsh-autosuggestions zsh-syntax-highlighting
 
 ## Secrets
 
-Store sensitive environment variables in `~/.zsh_exports_hidden`. This file is loaded automatically but is not tracked by git.
+Three-tier layout: `~/.zsh_exports` (shared baseline), `~/.zsh_exports_hidden` (credentials / API keys, mode 600), `~/.zsh_exports_local` (machine-specific non-secret overrides). The hidden and local files are loaded automatically by `~/.zshenv` and `~/.zshrc` but are not tracked by git. Machine-specific aliases/functions go in `~/.zsh_aliases_local`.

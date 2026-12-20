@@ -1,4 +1,4 @@
-# ~/.bash_exports_hidden — TEMPLATE (copy to ~/.bash_exports_hidden, chmod 600)
+# ~/.bash_exports_hidden — template (copy to ~/.bash_exports_hidden, chmod 600)
 #
 # Credentials and API keys ONLY. This file is gitignored and must never be
 # committed. It is sourced by ~/.bashrc right after ~/.bash_exports, so the
@@ -8,15 +8,28 @@
 #   chmod 600 ~/.bash_exports_hidden
 
 # ── AI providers ─────────────────────────────────────────────────────────────
-export MINIMAX_ANTHROPIC_API_KEY="sk-cp-..."
-export DEEPSEEK_ANTHROPIC_API_KEY="sk-..."
+export MINIMAX_ANTHROPIC_API_KEY="<your-minimax-api-key>"
+export DEEPSEEK_ANTHROPIC_API_KEY="<your-deepseek-api-key>"
+export OPENAI_API_KEY="<your-openai-api-key>"
 
-# ── Databases / registries ───────────────────────────────────────────────────
-export POSTGRES_PASSWORD="..."
-export GITLAB_PASSWORD="..."
-export NEXUS_PASSWORD="..."
+# ── Code / hosting ───────────────────────────────────────────────────────────
+export AUGMENT_CODE_API_KEY="<your-augment-code-api-key>"
+export GITHUB_PERSONAL_ACCESS_TOKEN="<your-github-pat>"
+export GH_RUNNERS_PAT="<your-github-runner-pat>"
+export OCGO_API_KEY="<your-opencode-api-key>"
+export OPENROUTER_API_KEY="<your-openrouter-api-key>"
+export EXA_API_KEY="<your-exa-api-key>"
+export OLLAMA_API_KEY="<your-ollama-api-key>"
 
-# ── Cloud ────────────────────────────────────────────────────────────────────
-export AWS_ACCESS_KEY_ID="..."
-export AWS_SECRET_ACCESS_KEY="..."
-export ARM_CLIENT_SECRET="..."
+# ── Work trackers / registries ───────────────────────────────────────────────
+export ATLASSIAN_API_TOKEN_B64="<your-atlassian-token-b64>"
+export ADO_RIBDEV_PAT="<your-ado-pat>"
+export ASANA_PAT="<your-asana-pat>"
+
+# ── Databases / cloud ────────────────────────────────────────────────────────
+export POSTGRES_PASSWORD="<your-postgres-password>"
+export GITLAB_PASSWORD="<your-gitlab-password>"
+export NEXUS_PASSWORD="<your-nexus-password>"
+export AWS_ACCESS_KEY_ID="<your-aws-access-key-id>"
+export AWS_SECRET_ACCESS_KEY="<your-aws-secret-access-key>"
+export ARM_CLIENT_SECRET="<your-arm-client-secret>"

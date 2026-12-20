@@ -1,0 +1,25 @@
+# ~/.fish_exports_local — template (copy to ~/.fish_exports_local)
+#
+# Machine-specific, NON-SECRET values. Sourced by ~/.config/fish/config.fish
+# after ~/.fish_exports and ~/.fish_exports_hidden, so anything set here wins.
+# Gitignored: this file is per-machine and is not shared.
+#
+#   cp ~/.fish_exports_local.example ~/.fish_exports_local
+
+# Work / identity
+set -gx WORKSTATION_ROLE "linux"          # mac-mini | mbp-andre | linux
+set -gx WORKSTATION_USER "andre"
+
+# Machine-local paths (never present on every host)
+# set -gx CODEX_HOME "$HOME/.codex-reverso"
+# set -gx KUBECONFIG "$HOME/.kube/config"
+
+# Provider aliases (derived from the hidden tier — no secrets here)
+# Tools that read the provider key under the generic name, e.g. opencode's
+# built-in minimax provider, which authenticates with MINIMAX_API_KEY.
+set -gx MINIMAX_API_KEY "$MINIMAX_ANTHROPIC_API_KEY"
+
+# Provider tuning
+# set -gx MINIMAX_HEADROOM_ENABLED 1
+# set -gx MINIMAX_HEADROOM_PORT 58788
+# set -gx MINIMAX_HEADROOM_MODE token

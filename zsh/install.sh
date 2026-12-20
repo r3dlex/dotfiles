@@ -27,6 +27,7 @@ install_file() {
 install_file "zshrc" ".zshrc"
 install_file "zsh_aliases" ".zsh_aliases"
 install_file "zsh_exports" ".zsh_exports"
+install_file "zshenv" ".zshenv"
 
 echo ""
 echo "Zsh configuration installed successfully!"

@@ -1,0 +1,35 @@
+# ~/.fish_exports_hidden — template (copy to ~/.fish_exports_hidden, chmod 600)
+#
+# Credentials and API keys ONLY. This file is gitignored and must never be
+# committed. It is sourced by ~/.config/fish/config.fish right after
+# ~/.fish_exports, so the values here override the shared baseline.
+#
+#   cp ~/.fish_exports_hidden.example ~/.fish_exports_hidden
+#   chmod 600 ~/.fish_exports_hidden
+
+# ── AI providers ─────────────────────────────────────────────────────────────
+set -gx MINIMAX_ANTHROPIC_API_KEY "..."
+set -gx DEEPSEEK_ANTHROPIC_API_KEY "..."
+
+# ── Code / hosting ───────────────────────────────────────────────────────────
+set -gx AUGMENT_CODE_API_KEY "..."
+set -gx GITHUB_PERSONAL_ACCESS_TOKEN "..."
+set -gx GH_RUNNERS_PAT "github_pat_..."
+set -gx OCGO_API_KEY "..."
+set -gx OPENROUTER_API_KEY "..."
+set -gx EXA_API_KEY "..."
+set -gx OLLAMA_API_KEY "..."
+set -gx OPENAI_API_KEY "..."
+
+# ── Work trackers / registries ───────────────────────────────────────────────
+set -gx ATLASSIAN_API_TOKEN_B64 "..."
+set -gx ADO_RIBDEV_PAT "..."
+set -gx ASANA_PAT "..."
+
+# ── Databases / cloud ────────────────────────────────────────────────────────
+set -gx POSTGRES_PASSWORD "..."
+set -gx GITLAB_PASSWORD "..."
+set -gx NEXUS_PASSWORD "..."
+set -gx AWS_ACCESS_KEY_ID "..."
+set -gx AWS_SECRET_ACCESS_KEY "..."
+set -gx ARM_CLIENT_SECRET "..."

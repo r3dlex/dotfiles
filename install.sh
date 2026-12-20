@@ -14,27 +14,19 @@ CURRENT_SHELL="$(basename "$SHELL")"
 echo "Detected shell: ${CURRENT_SHELL}"
 echo ""
 
-# Install shell configs based on current shell
-case "$CURRENT_SHELL" in
-  zsh)
-    echo "── Installing Zsh configuration ──"
-    bash "${SCRIPT_DIR}/zsh/install.sh"
-    echo ""
-    ;;
-  bash)
-    echo "── Installing Bash configuration ──"
-    bash "${SCRIPT_DIR}/bash/install.sh"
-    echo ""
-    ;;
-  *)
-    echo "Unknown shell: ${CURRENT_SHELL}"
-    echo "Installing both bash and zsh configs..."
-    bash "${SCRIPT_DIR}/bash/install.sh"
-    echo ""
-    bash "${SCRIPT_DIR}/zsh/install.sh"
-    echo ""
-    ;;
-esac
+# Install every shell configuration so the whole fleet is consistent
+# regardless of which shell is currently active (Bash, Zsh, and Fish).
+echo "── Installing Bash configuration ──"
+bash "${SCRIPT_DIR}/bash/install.sh"
+echo ""
+
+echo "── Installing Zsh configuration ──"
+bash "${SCRIPT_DIR}/zsh/install.sh"
+echo ""
+
+echo "── Installing Fish configuration ──"
+bash "${SCRIPT_DIR}/fish/install.sh"
+echo ""
 
 # Always install these
 echo "── Installing Neovim configuration ──"
@@ -50,8 +42,8 @@ echo "║     Installation Complete!            ║"
 echo "╚═══════════════════════════════════════╝"
 echo ""
 echo "Restart your shell or run:"
-if [[ "$CURRENT_SHELL" == "zsh" ]]; then
-  echo "  source ~/.zshrc"
-else
-  echo "  source ~/.bash_profile"
-fi
+case "$CURRENT_SHELL" in
+  zsh) echo "  source ~/.zshrc" ;;
+  fish) echo "  source ~/.config/fish/config.fish" ;;
+  *) echo "  source ~/.bash_profile" ;;
+esac

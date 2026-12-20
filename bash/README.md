@@ -30,4 +30,4 @@ The prompt displays: `[timestamp] user@host full/path`
 
 ## Secrets
 
-Store sensitive environment variables (API tokens, credentials) in `~/.bash_exports_hidden`. This file is loaded automatically but is not tracked by git.
+Three-tier layout: `~/.bash_exports` (shared baseline), `~/.bash_exports_hidden` (credentials / API keys, mode 600), `~/.bash_exports_local` (machine-specific non-secret overrides). The hidden and local files are loaded automatically but are not tracked by git. Machine-specific aliases/functions go in `~/.bash_aliases_local`.

@@ -1,4 +1,4 @@
-# ~/.bash_aliases_local — TEMPLATE (copy to ~/.bash_aliases_local)
+# ~/.bash_aliases_local — template (copy to ~/.bash_aliases_local)
 #
 # Machine-specific aliases and functions. Sourced by ~/.bashrc AFTER
 # ~/.bash_aliases, so a definition here overrides the shared baseline of the
@@ -7,7 +7,7 @@
 #   cp ~/.bash_aliases_local.example ~/.bash_aliases_local
 
 # Workspace shortcuts that only exist on this machine
-# alias personalws="$HOME/ws/personal-workspace"
+# alias personalws="$HOME/Ws/Personal"
 
 # Machine-local launchers
-# function claude-raw-minimax() { env ANTHROPIC_AUTH_TOKEN="$MINIMAX_ANTHROPIC_API_KEY" ... }
+# function claude-raw-minimax() { env ANTHROPIC_AUTH_TOKEN="$MINIMAX_ANTHROPIC_API_KEY" ...; }

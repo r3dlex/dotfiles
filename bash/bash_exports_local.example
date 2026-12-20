@@ -1,4 +1,4 @@
-# ~/.bash_exports_local — TEMPLATE (copy to ~/.bash_exports_local)
+# ~/.bash_exports_local — template (copy to ~/.bash_exports_local)
 #
 # Machine-specific, NON-SECRET values. Sourced by ~/.bashrc after
 # ~/.bash_exports and ~/.bash_exports_hidden, so anything set here wins.
@@ -7,17 +7,17 @@
 #   cp ~/.bash_exports_local.example ~/.bash_exports_local
 
 # Work / identity
-export WORKSTATION_ROLE="linux"
+export WORKSTATION_ROLE="linux"            # mac-mini | mbp-andre | linux
 export WORKSTATION_USER="andre"
 
-# Machine-local paths
+# Machine-local paths (never present on every host)
 # export CODEX_HOME="${HOME}/.codex-reverso"
 # export KUBECONFIG="${HOME}/.kube/config"
 
 # Provider aliases (derived from the hidden tier — no secrets here)
 # Tools that read the provider key under the generic name, e.g. opencode's
 # built-in minimax provider, which authenticates with MINIMAX_API_KEY.
-export MINIMAX_API_KEY="${MINIMAX_ANTHROPIC_API_KEY}"
+export MINIMAX_API_KEY="$MINIMAX_ANTHROPIC_API_KEY"
 
 # Provider tuning
 # export MINIMAX_HEADROOM_ENABLED=1

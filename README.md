@@ -10,7 +10,7 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-The install script detects your shell (bash/zsh) and sets up configurations accordingly.
+The install script installs all shell configurations (Bash, Zsh, and Fish) so every host of the fleet is consistent, then installs Neovim and Tmux.
 
 ## Structure
 
@@ -23,9 +23,15 @@ dotfiles/
 │   └── install.sh     Install bash configs
 ├── zsh/               Zsh shell configuration
 │   ├── zshrc          Main config (completion, vi-mode, prompt)
+│   ├── zshenv         Exports loader for non-interactive zsh
 │   ├── zsh_aliases    Aliases and functions
 │   ├── zsh_exports    Environment variables and PATH
 │   └── install.sh     Install zsh configs
+├── fish/              Fish shell configuration (mirrors bash/zsh)
+│   ├── config.fish    Main config (three-tier loader, prompt)
+│   ├── fish_exports   Environment variables and PATH
+│   ├── fish_aliases   Aliases, abbreviations, and functions
+│   └── install.sh     Install fish configs
 ├── nvim/              Neovim configuration (modern)
 │   ├── init.lua       Entry point with lazy.nvim
 │   ├── lua/config/    Core options, keymaps, autocommands
@@ -46,13 +52,14 @@ dotfiles/
 
 ## Features
 
-### Shell (Bash & Zsh)
+### Shell (Bash, Zsh & Fish)
 - Colored prompt with **full path**, **username**, and **hostname** differentiation
 - Root vs normal user visual distinction (red vs green)
-- Modern aliases (git, docker, kubernetes, navigation)
+- Modern aliases/abbreviations (git, docker, kubernetes, navigation, workspace)
 - Utility functions (`up`, `mkcd`, `extract`)
 - Platform detection (macOS/Linux) with OS-specific configs
-- Sensitive data kept in `*_exports_hidden` files (gitignored)
+- Shared three-tier environment layout on every shell: `*_exports` (shared baseline), `*_exports_hidden` (secrets, mode 600, gitignored), `*_exports_local` (machine-specific, gitignored); aliases layer the same way via `*_aliases` and `*_aliases_local`
+- Canonical workspace paths: `~/Ws/Personal` (personal workspace) and `~/Ws/Rib` (RIB workspace)
 
 ### Neovim
 - **lazy.nvim** plugin manager with lazy loading
@@ -87,7 +94,8 @@ npm install -g neovim
 
 No tokens, passwords, or credentials are stored in this repository. Sensitive environment variables should go in:
 - `~/.bash_exports_hidden` (bash)
-- `~/.zsh_exports_hidden` (zsh)
+- `~/.zsh_exports_hidden` (zsh, also loaded by `~/.zshenv` for non-interactive shells)
+- `~/.fish_exports_hidden` (fish)
 
 These files are sourced automatically but excluded from version control via `.gitignore`.
 
